@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GeoVision - Your Partner in Resilient Infrastructure & Disaster Planning</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="search-container">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-box" id="searchInput" placeholder="Search locations, infrastructure, hazards...">
+        </div>
+        <div class="logo" onclick="resetView()">GEOVISION</div>
+        <div class="header-controls">
+            <button class="btn" id="toggle3DBtn" onclick="toggle3D()">
+                <span class="btn-icon">🏢</span> 3D View Toggle
+            </button>
+            <button class="btn" id="toggleHazardsBtn" onclick="toggleHazards()">
+                <span class="btn-icon">⚠️</span> Hazard Overlays
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-container">
+        <!-- Map Area -->
+        <section class="map-container">
+            <div class="map-view" id="mapView">
+                <!-- 3D Buildings Overlay -->
+                <div class="buildings-3d" id="buildings3D">
+                    <div class="building building-1"></div>
+                    <div class="building building-2"></div>
+                    <div class="building building-3"></div>
+                    <div class="building building-4"></div>
+                    <div class="building building-5"></div>
+                </div>
+
+                <!-- Map Markers for Hazard Zones -->
+                <div class="hazard-marker marker-flood" style="top: 35%; left: 25%;" title="Flood Zone">
+                    <span class="marker-icon">🌊</span>
+                </div>
+                <div class="hazard-marker marker-landslide" style="top: 45%; left: 65%;" title="Landslide Risk">
+                    <span class="marker-icon">⛰️</span>
+                </div>
+                <div class="hazard-marker marker-earthquake" style="top: 60%; left: 40%;" title="Seismic Zone">
+                    <span class="marker-icon">🌍</span>
+                </div>
+
+                <!-- Simulated Infrastructure Elements -->
+                <div class="infrastructure-overlay">
+                    <div class="road" style="top: 50%; left: 0; width: 100%; height: 3px;"></div>
+                    <div class="road" style="top: 0; left: 50%; width: 3px; height: 100%;"></div>
+                </div>
+            </div>
+            
+            <!-- Map Controls Panel -->
+            <div class="map-controls">
+                <div class="hazard-toggle">
+                    <input type="checkbox" id="hazardToggle" checked>
+                    <label for="hazardToggle"><strong>Enable Hazard Overlays</strong></label>
+                </div>
+                <div class="hazard-indicators">
+                    <div class="indicator">
+                        <div class="indicator-dot dangerous"></div>
+                        <span>Dangerous - High Risk</span>
+                    </div>
+                    <div class="indicator">
+                        <div class="indicator-dot moderate"></div>
+                        <span>Moderate - Needs Monitoring</span>
+                    </div>
+                    <div class="indicator">
+                        <div class="indicator-dot good"></div>
+                        <span>Good - Low Risk</span>
+                    </div>
+                </div>
+                <div class="map-controls-buttons">
+                    <button class="control-btn" onclick="zoomIn()">
+                        <span>🔍+</span>
+                    </button>
+                    <button class="control-btn" onclick="zoomOut()">
+                        <span>🔍-</span>
+                    </button>
+                    <button class="control-btn" onclick="centerMap()">
+                        <span>🎯</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Monitoring Indicator -->
+            <div class="live-indicator" id="liveIndicator">
+                <span class="live-dot"></span>
+                <span>Live Monitoring Active</span>
+            </div>
+        </section>
+
+        <!-- Right Panel -->
+        <aside class="right-panel">
+            <!-- Upper Panel - Location Data -->
+            <div class="location-panel" id="locationPanel">
+                <div class="panel-header">
+                    <div class="panel-title-container">
+                        <h2 class="panel-title">Camarines Norte</h2>
+                        <span class="location-badge">Active Location</span>
+                    </div>
+                    <button class="close-btn" onclick="togglePanel()" title="Minimize Panel">×</button>
+                </div>
+
+                <!-- Core Metrics Grid -->
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-icon">👥</div>
+                        <div class="metric-content">
+                            <div class="metric-label">Population</div>
+                            <div class="metric-value">~620,000</div>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon">⚠️</div>
+                        <div class="metric-content">
+                            <div class="metric-label">Hazard Level</div>
+                            <div class="metric-value hazard-moderate">Moderate-High</div>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon">🚰</div>
+                        <div class="metric-content">
+                            <div class="metric-label">Infrastructure Status</div>
+                            <div class="metric-value hazard-high">40% Clogged</div>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon">💧</div>
+                        <div class="metric-content">
+                            <div class="metric-label">Flood Risk Increase</div>
+                            <div class="metric-value hazard-high">+65%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Trends Chart -->
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <div class="chart-title">Flood Frequency Trend (2020-2025)</div>
+                        <div class="chart-controls">
+                            <button class="chart-btn active" onclick="switchChart('flood')">Floods</button>
+                            <button class="chart-btn" onclick="switchChart('earthquake')">Earthquakes</button>
+                            <button class="chart-btn" onclick="switchChart('rainfall')">Rainfall</button>
+                        </div>
+                    </div>
+                    <div class="simple-chart" id="mainChart">
+                        <div class="chart-bar" style="height: 35%; left: 5%;"></div>
+                        <div class="chart-bar" style="height: 50%; left: 20%;"></div>
+                        <div class="chart-bar" style="height: 45%; left: 35%;"></div>
+                        <div class="chart-bar" style="height: 70%; left: 50%;"></div>
+                        <div class="chart-bar" style="height: 85%; left: 65%;"></div>
+                        <div class="chart-bar" style="height: 90%; left: 80%;"></div>
+                        <div class="chart-labels">
+                            <span>2020</span>
+                            <span>2021</span>
+                            <span>2022</span>
+                            <span>2023</span>
+                            <span>2024</span>
+                            <span>2025</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PHIVOLCS Geological Data -->
+                <div class="geological-data">
+                    <h3 class="geo-header">
+                        <span class="geo-icon">🔬</span>
+                        PHIVOLCS GEOLOGICAL DATA
+                    </h3>
+                    
+                    <div class="geo-section volcano-section">
+                        <div class="geo-title">🌋 Active Volcanoes</div>
+                        <div class="geo-item">
+                            <strong>Mount Mayon</strong>
+                            <span class="geo-detail">120 km northeast</span>
+                        </div>
+                        <div class="geo-item">
+                            <span class="geo-label">Last Active:</span> 2023
+                        </div>
+                        <div class="geo-item">
+                            <span class="geo-label">Risk Level:</span> <span class="risk-badge moderate">Moderate</span>
+                        </div>
+                    </div>
+
+                    <div class="geo-section earthquake-section">
+                        <div class="geo-title">🌍 Recent Earthquakes</div>
+                        <div class="geo-item">
+                            <strong>Magnitude 5.2</strong>
+                            <span class="geo-detail">85 km west</span>
+                        </div>
+                        <div class="geo-item">
+                            <span class="geo-label">Depth:</span> 15 km
+                        </div>
+                        <div class="geo-item">
+                            <span class="geo-label">Shaking Arrival:</span> <span class="urgent-text">~1 minute</span>
+                        </div>
+                    </div>
+
+                    <div class="geo-section fault-section">
+                        <div class="geo-title">⚠️ Fault Lines</div>
+                        <div class="geo-item">
+                            <strong>Philippine Fault Zone</strong>
+                            <span class="geo-detail">45 km east</span>
+                        </div>
+                        <div class="geo-item">
+                            <span class="geo-label">Ground Rupture Risk:</span> <span class="risk-badge moderate">Low to Moderate</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hotspot Highlights -->
+                <div class="hotspot-section">
+                    <h4 class="hotspot-title">🔥 Hazard Hotspot Highlights</h4>
+                    <div class="hotspot-alert">
+                        <span class="hotspot-icon">⚡</span>
+                        <p><strong>Camarines Norte:</strong> Drainage systems are 40% clogged; flood risk increases by 65% during monsoons. Immediate intervention required.</p>
+                    </div>
+                </div>
+
+                <!-- Problems & Solutions Table -->
+                <div class="solutions-section">
+                    <h3 class="solutions-header">
+                        <span>💡</span> PROBLEMS & SOLUTIONS
+                    </h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>What's Wrong?</th>
+                                <th>How Can We Fix It?</th>
+                                <th>Budget & Feasibility</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="problem-cell">
+                                        <span class="problem-icon">🚰</span>
+                                        <span>Clogged, outdated drains cause urban flooding</span>
+                                    </div>
+                                </td>
+                                <td>Install larger pipes, add trash traps, and use permeable pavements to reduce runoff.</td>
+                                <td>
+                                    <div class="budget-cell">
+                                        <strong>₱280M</strong>
+                                        <span class="feasibility good">18 months feasible</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="problem-cell">
+                                        <span class="problem-icon">⛰️</span>
+                                        <span>Unstable slopes near rural roads lead to landslides</span>
+                                    </div>
+                                </td>
+                                <td>Build retaining walls, plant native vegetation, and install early-warning sensors.</td>
+                                <td>
+                                    <div class="budget-cell">
+                                        <strong>₱120M</strong>
+                                        <span class="feasibility good">High feasibility</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="problem-cell">
+                                        <span class="problem-icon">🛣️</span>
+                                        <span>Limited evacuation routes in coastal areas</span>
+                                    </div>
+                                </td>
+                                <td>Create 2 new paved routes to high ground and add clear signage.</td>
+                                <td>
+                                    <div class="budget-cell">
+                                        <strong>₱95M</strong>
+                                        <span class="feasibility excellent">8/10 opportunity score</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr class="total-row">
+                                <td colspan="2"><strong>Total Investment Required</strong></td>
+                                <td><strong>₱495 Million</strong></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- Budget Planning Module -->
+                <div class="budget-planning">
+                    <h4 class="budget-title">📊 Budget Planning</h4>
+                    <div class="budget-options">
+                        <div class="budget-option">
+                            <div class="option-header">
+                                <span class="option-icon">📅</span>
+                                <strong>Phased Implementation</strong>
+                            </div>
+                            <p>Spread costs over 3 years to align with local government budgets</p>
+                        </div>
+                        <div class="budget-option">
+                            <div class="option-header">
+                                <span class="option-icon">📈</span>
+                                <strong>Return on Investment</strong>
+                            </div>
+                            <p>Projected <strong>45% reduction</strong> in flood-related damages and <strong>60% faster</strong> emergency response times within 5 years</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lower Panel - AI Chat -->
+            <div class="chat-panel">
+                <div class="chat-header">
+                    <div class="chat-brand">
+                        <span class="ai-icon">🤖</span>
+                        <span class="ai-title">AI VISION</span>
+                    </div>
+                    <span class="chat-status">Online</span>
+                </div>
+                <div class="chat-messages" id="chatMessages">
+                    <div class="greeting">
+                        <div class="greeting-icon">👋</div>
+                        <strong>Hi, I am AI VISION.</strong>
+                        <p>What would you like to know?</p>
+                        <div class="quick-questions">
+                            <button class="quick-btn" onclick="askQuestion('How many people live in Camarines Norte?')">
+                                👥 Population Info
+                            </button>
+                            <button class="quick-btn" onclick="askQuestion('Show me flood risks')">
+                                🌊 Flood Risks
+                            </button>
+                            <button class="quick-btn" onclick="askQuestion('What is the safest evacuation route?')">
+                                🚨 Evacuation Routes
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-input-container">
+                    <button class="upload-btn" onclick="uploadImage()" title="Upload Image">
+                        📎
+                    </button>
+                    <input type="text" class="chat-input" id="chatInput" placeholder="Ask about hazards, population, solutions...">
+                    <button class="send-btn" onclick="sendMessage()">
+                        <span>Send</span>
+                        <span class="send-icon">➤</span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Alert System (Hidden by default) -->
+    <div class="alert-container" id="alertContainer">
+        <div class="alert alert-danger">
+            <button class="alert-close" onclick="closeAlert()">&times;</button>
+            <div class="alert-header">
+                <span class="alert-icon">🚨</span>
+                <strong class="alert-title">Flood Warning</strong>
+            </div>
+            <div class="alert-content">
+                <p><strong>Barangay San Vicente</strong> may experience 0.8m water levels by 8 PM.</p>
+                <div class="alert-actions">
+                    <p><strong>Safety Actions:</strong></p>
+                    <ul>
+                        <li>Move to second floors or higher ground</li>
+                        <li>Proceed to evacuation center at Barangay Hall</li>
+                        <li>Bring emergency supplies and important documents</li>
+                    </ul>
+                </div>
+                <div class="alert-contacts">
+                    <strong>Emergency Contacts:</strong>
+                    <div class="contact-list">
+                        <span>📞 Local Disaster Office: (054) 123-4567</span>
+                        <span>🏥 Hospital: (054) 987-6543</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loader"></div>
+        <p>Loading GeoVision Data...</p>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>
